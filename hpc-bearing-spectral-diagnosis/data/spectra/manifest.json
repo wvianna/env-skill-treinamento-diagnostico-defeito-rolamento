@@ -1,0 +1,16 @@
+{
+  "classes": [
+    "BALL",
+    "INNER_RACE",
+    "NORMAL",
+    "OUTER_RACE"
+  ],
+  "n_samples": 2913,
+  "n_bins": 2049,
+  "sampling_freq": 12000,
+  "window": 4096,
+  "overlap": 0.5,
+  "window_fn": "hann",
+  "frequency_resolution_hz": 2.9296875,
+  "nyquist_hz": 6000.0
+}

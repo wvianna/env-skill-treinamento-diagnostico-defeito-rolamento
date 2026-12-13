@@ -1,0 +1,90 @@
+\section{Introdução}
+
+Rolamentos estão entre os componentes mais críticos de máquinas rotativas e são
+objeto consolidado de diagnóstico por vibração \cite{randall2011tutorial}. Como o
+rolamento em operação transforma esforço em vibração, a aceleração medida na
+carcaça carrega informação sobre o estado das superfícies de contato. A
+literatura consolidou um conjunto de técnicas de diagnóstico baseadas em
+demodulação, envelope e identificação de frequências características do mancal
+--- frequência de passe externo (BPFO), de passe interno (BPFI), de rotação dos
+elementos (BSF) e da gaiola (FTF). Tais técnicas são
+eficazes, porém dependem da geometria do rolamento, do conhecimento da rotação e
+de decisões especializadas de pré-processamento.
+
+Uma alternativa é tratar o diagnóstico como problema de classificação
+supervisionada sobre uma representação do sinal. A literatura de aprendizado
+profundo evoluiu rapidamente nessa direção \cite{lecun2015deep,zhao2020benchmark},
+mas boa parte dos estudos combina múltiplas fontes de informação: estatísticas no
+domínio do tempo (RMS, curtose, \emph{crest factor}), indicadores no domínio da
+frequência, características de envelope e, por vezes, o sinal bruto. Quando o
+desempenho é alto, fica difícil atribuir o resultado à representação espectral ou
+ao conjunto de indicadores auxiliares.
+
+Este trabalho parte de uma restrição deliberada e verificável: \emph{a única
+entrada de todos os modelos é o vetor de amplitude do espectro unilateral}. O
+sinal temporal existe apenas para gerar a FFT; nenhuma estatística temporal entra
+no classificador. Com isso, a pergunta é objetiva: uma assinatura de 2\,049 bins é
+suficiente para separar rolamento normal, defeito na pista interna, na pista
+externa e no elemento rolante?
+
+A pergunta é respondida com um protocolo que evita o erro mais comum da área: a
+divisão entre treino e teste é feita por \emph{arquivo} (grupo experimental) e não
+por janela. Janelas extraídas do mesmo registro são quase idênticas; separá-las
+entre treino e teste produz métricas artificialmente altas. Além do rigor
+metodológico, o estudo mede, em vez de estimar, o custo de treinar a mesma rede
+em uma e em duas GPUs, e documenta o ambiente de software de forma que o
+resultado possa ser reproduzido em outro nó do \emph{cluster}.
+
+As contribuições são: (i) um protocolo de avaliação com separação estrita por
+grupo experimental; (ii) a comparação de três famílias de modelos --- Random
+Forest \cite{breiman2001random}, SVM com kernel RBF \cite{cortes1995support} e uma
+CNN 1D treinada do zero --- sobre a mesma representação espectral; (iii) a
+caracterização do modo de falha do SVM, que colapsa duas classes de defeito;
+(iv) a medição do escalonamento de dados em duas GPUs, incluindo o resultado
+negativo; e (v) um \emph{pipeline} reprodutível com Spack \cite{gamblin2015spack}
+e Slurm, além de uma aplicação de inferência.
+
+A Figura~\ref{fig:pipeline} resume o fluxo. A Seção~\ref{sec:fundamentacao}
+apresenta a fundamentação; a Seção~\ref{sec:metodos} descreve dados, espectro,
+modelos e infraestrutura; a Seção~\ref{sec:resultados} reporta os resultados; a
+Seção~\ref{sec:discussao} discute alcance e limites; a
+Seção~\ref{sec:conclusao} conclui.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=3mm,
+  box/.style={draw=black!55, rounded corners=2pt, fill=blue!6,
+              text width=1.68cm, minimum height=1.0cm, align=center,
+              font=\scriptsize, inner sep=1.5pt},
+  >=Stealth,
+]
+\node[box] (sinal) {Sinal de vibração\\$x[n]$};
+\node[box, right=of sinal] (seg) {Segmentação\\4096 amostras\\50\,\% sobreposta};
+\node[box, right=of seg] (jan) {Remoção de DC\\+ janela Hann};
+\node[box, right=of jan] (fft) {rFFT\\amplitude};
+\node[box, right=of fft] (esp) {Assinatura\\2\,049 bins\\0--6\,000\,Hz};
+\node[box, right=of esp] (norm) {z-score\\por bin\\(só treino)};
+\node[box, right=of norm, fill=orange!12] (mod) {Modelo\\RF, SVM\\ou CNN};
+\draw[->] (sinal) -- (seg);
+\draw[->] (seg) -- (jan);
+\draw[->] (jan) -- (fft);
+\draw[->] (fft) -- (esp);
+\draw[->] (esp) -- (norm);
+\draw[->] (norm) -- (mod);
+\node[below=3mm of mod, font=\scriptsize, align=center, text width=2.4cm] (out)
+  {4 classes};
+\draw[->] (mod) -- (out);
+\begin{scope}[on background layer]
+  \node[draw=black!25, dashed, rounded corners=4pt, inner sep=4pt,
+        fit=(seg)(jan)(fft)(esp)(norm)] (dom) {};
+  \node[font=\scriptsize, anchor=south west] at (dom.north west)
+        {domínio da frequência apenas};
+\end{scope}
+\end{tikzpicture}
+\caption{Fluxo do diagnóstico. O sinal temporal é usado somente para produzir o
+espectro; nenhuma estatística temporal alimenta os modelos. A normalização é
+ajustada exclusivamente no conjunto de treino e congelada para validação, teste e
+inferência.}
+\label{fig:pipeline}
+\end{figure}

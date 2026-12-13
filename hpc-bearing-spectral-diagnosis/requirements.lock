@@ -1,0 +1,85 @@
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+brotli==1.2.1
+certifi==2026.11.20
+click==8.5.1
+contourpy @ file:///tmp/william.vianna/spack-stage/spack-stage-py-contourpy-1.3.0-g3n6bgmoati6mewe6jbfyk4hzh45hgnn/spack-src
+cycler @ file:///tmp/william.vianna/spack-stage/spack-stage-py-cycler-0.11.0-fz7cl3ynzm2eas56ideeold4wz4riaki/spack-src
+fastapi==0.168.0
+filelock==4.2.4
+fonttools @ file:///tmp/william.vianna/spack-stage/spack-stage-py-fonttools-4.39.4-oymszoton46zmo3pv5rgixbdwarsomtz/spack-src
+fsspec==2026.9.0
+gradio==6.33.0
+gradio_client==2.7.2
+groovy==0.1.2
+h11==0.16.0
+hf-gradio==0.4.1
+hf-xet==1.8.2
+httpcore==1.0.9
+httpcore2==2.18.1
+httpx==0.29.0
+httpx2==2.18.1
+huggingface_hub==2.7.0
+idna==3.22
+Jinja2==3.1.6
+joblib @ file:///tmp/william.vianna/spack-stage/spack-stage-py-joblib-1.2.0-arzj456eoykn5nojlaerzgxtlunieavh/spack-src
+kiwisolver @ file:///tmp/william.vianna/spack-stage/spack-stage-py-kiwisolver-1.4.5-chfxsy7yewwx5diy4nchm5lhdps3l6lj/spack-src
+lxml==6.2.1
+markdown-it-py==4.3.0
+MarkupSafe==3.0.3
+matplotlib @ file:///tmp/william.vianna/spack-stage/spack-stage-py-matplotlib-3.8.4-bovnomiwssbunm4wxyrtgo4tc2fjy57w/spack-src
+mdurl==0.1.2
+mpmath==1.3.0
+networkx==3.6.1
+numpy @ file:///tmp/william.vianna/spack-stage/spack-stage-py-numpy-1.26.4-a7gujh377h73el4qhc7yjw4r7742u42y/spack-src
+nvidia-cublas-cu12==12.1.3.1
+nvidia-cuda-cupti-cu12==12.1.105
+nvidia-cuda-nvrtc-cu12==12.1.105
+nvidia-cuda-runtime-cu12==12.1.105
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.0.2.54
+nvidia-curand-cu12==10.3.2.106
+nvidia-cusolver-cu12==11.4.5.107
+nvidia-cusparse-cu12==12.1.0.106
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.9.86
+nvidia-nvtx-cu12==12.1.105
+opentelemetry-api==1.46.1
+orjson==3.13.0
+packaging @ file:///tmp/william.vianna/spack-stage/spack-stage-py-packaging-23.1-krimxw3ovgv244cuuekyhjb7llcrfw7l/spack-src
+pandas @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pandas-2.2.3-ivlnbonhifnwdhbsakai7xjfstkwnhug/spack-src
+pillow @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pillow-10.3.0-ovxez2fmcvnqwkzgexcomugjrrkbyj3e/spack-src
+pybind11 @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pybind11-2.13.5-pmbbnwmmy27rehkxss6wzsvaeoi5kmfa/spack-src
+pydantic==2.14.4
+pydantic_core==2.50.5
+pydub==0.25.1
+Pygments==2.21.0
+pyparsing @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pyparsing-3.1.2-4xs6zalyvkwjh3pzrqqo4trh2rasn6en/spack-src
+python-dateutil @ file:///tmp/william.vianna/spack-stage/spack-stage-py-python-dateutil-2.8.2-otwwfznnuchjx2yettotrsiyc2acscqs/spack-src
+python-multipart==0.0.34
+python-pptx==1.0.2
+pytz @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pytz-2023.3-hmd2a4yra2x5gfknhjdfqj6cpgne5mxj/spack-src
+PyYAML @ file:///tmp/william.vianna/spack-stage/spack-stage-py-pyyaml-6.0-xbtu7todd6pv3w7ppjhlmkqygwxrztwh/spack-src
+rich==15.0.0
+safehttpx==0.1.7
+scikit-learn @ file:///tmp/william.vianna/spack-stage/spack-stage-py-scikit-learn-1.5.2-vmo67dlsbd3mil4uitamtdp2shb4cwic/spack-src
+scipy @ file:///tmp/william.vianna/spack-stage/spack-stage-py-scipy-1.13.1-vqd6akpmnchtv3aa7472ffwrq5cvpwei/spack-src
+semantic-version==2.10.0
+shellingham==1.5.4
+six @ file:///tmp/william.vianna/spack-stage/spack-stage-py-six-1.16.0-y3hgtx43y7hor7cp2nvypjuj5p5ihft4/spack-src
+starlette==1.10.0
+sympy==1.13.1
+threadpoolctl @ file:///tmp/william.vianna/spack-stage/spack-stage-py-threadpoolctl-3.1.0-buyhjgaeraq22rwnc52ixmigzwubtp6u/spack-src
+tomlkit==0.14.0
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+tqdm==4.70.1
+triton==3.1.0
+truststore==0.10.5
+typer==0.29.3
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata @ file:///tmp/william.vianna/spack-stage/spack-stage-py-tzdata-2023.3-tk25f64m6nul4bnyat3dfjywoltuh77z/spack-src
+uvicorn==0.56.0
+xlsxwriter==3.3.6

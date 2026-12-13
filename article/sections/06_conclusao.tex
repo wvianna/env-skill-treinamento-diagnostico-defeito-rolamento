@@ -1,0 +1,26 @@
+\section{Conclusão}
+\label{sec:conclusao}
+
+O objetivo deste trabalho era verificar se o espectro unilateral de amplitude,
+usado como única entrada de um classificador, é suficiente para distinguir
+quatro condições de um rolamento. O objetivo foi atingido dentro do escopo
+avaliado: no conjunto de teste com 467 janelas de sete arquivos nunca vistos,
+Random Forest alcançou macro F1 de 0,9936 e a CNN 1D de 0,9914, confirmando que a
+assinatura espectral carrega informação discriminante suficiente para esse
+conjunto.
+
+As contribuições principais são o protocolo com separação estrita por grupo
+experimental, a comparação de três famílias de modelos sob a mesma
+representação, a caracterização do colapso de classes do SVM e a medição
+honesta do custo de duas GPUs. O resultado negativo do DDP --- eficiência de
+0,461 e tempo total maior --- é tão relevante quanto as acurácias: uma tarefa
+pequena não se beneficia automaticamente de mais hardware.
+
+As limitações delimitam a generalização: o estudo usa um subconjunto de um único
+conjunto público, mantém as cargas de cada bloco em treino e teste, não compara
+com demodulação clássica e não mede variabilidade entre sementes. Trabalhos
+futuros devem executar o teste de generalização por carga não vista, avaliar
+robustez a ruído e a variações de rotação, comparar o espectro com indicadores de
+envelope e estender a validação para outros mancais. A reprodutibilidade do
+ambiente e dos artefatos foi tratada como requisito, e não como detalhe, para que
+esses próximos passos partam de uma base verificável.

@@ -1,0 +1,35 @@
+{
+  "n_test": 467,
+  "classes": [
+    "BALL",
+    "INNER_RACE",
+    "NORMAL",
+    "OUTER_RACE"
+  ],
+  "models": {
+    "rf": {
+      "accuracy": 0.9935760171306209,
+      "balanced_accuracy": 0.9935344827586207,
+      "macro_f1": 0.9935603338676691,
+      "weighted_f1": 0.9935745967596367
+    },
+    "svm": {
+      "accuracy": 0.7473233404710921,
+      "balanced_accuracy": 0.7478448275862069,
+      "macro_f1": 0.6646320346320347,
+      "weighted_f1": 0.6646451050733706
+    },
+    "cnn": {
+      "accuracy": 0.9914346895074947,
+      "balanced_accuracy": 0.9913793103448276,
+      "macro_f1": 0.9913587159387831,
+      "weighted_f1": 0.991405115367123
+    },
+    "cnn_ddp2": {
+      "accuracy": 0.9892933618843683,
+      "balanced_accuracy": 0.9892241379310345,
+      "macro_f1": 0.9891832586409859,
+      "weighted_f1": 0.9892345983579149
+    }
+  }
+}

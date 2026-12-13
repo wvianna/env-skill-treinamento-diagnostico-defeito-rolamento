@@ -1,0 +1,60 @@
+\section{Fundamentação teórica}
+\label{sec:fundamentacao}
+
+\subsection{Assinaturas espectrais de defeitos em rolamentos}
+
+Um defeito localizado em uma pista ou em um elemento rolante produz impactos
+sucessivos quando a superfície danificada é sobrecarregada. A repetição desses
+impactos na frequência de passagem correspondente excita ressonâncias
+estruturais e aparece no espectro como séries de componentes, moduladas pela
+rotação do eixo \cite{randall2011tutorial}. As frequências características
+derivam da geometria do mancal e da velocidade de rotação; por isso, o
+diagnóstico clássico costuma comparar o espectro medido com valores calculados
+para o mancal em análise.
+
+Neste estudo, a geometria do mancal não está publicada na fonte de dados
+consultada. Em vez de assumir valores, adota-se uma abordagem agnóstica: o
+classificador aprende o padrão global de energia do espectro, sem que picos
+específicos sejam rotulados como BPFO ou BPFI. Essa escolha reduz o
+conhecimento prévio embutido no modelo e torna o experimento um teste mais
+severo da informação contida na assinatura espectral.
+
+\subsection{Classificadores sobre vetores espectrais}
+
+Três famílias foram escolhidas por explorarem geometrias diferentes do mesmo
+vetor de 2\,049 dimensões:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Random Forest} \cite{breiman2001random}: ensemble de árvores que
+  particiona o espaço por cortes em bins individuais. É robusto à escala, não
+  impõe forma funcional e fornece uma referência forte para dados tabulares de
+  alta dimensão.
+  \item \textbf{SVM com kernel RBF} \cite{cortes1995support}: fronteira de
+  decisão suave controlada por $C$ e por um único $\gamma$. O kernel opera sobre
+  a distância global no espaço de 2\,049 dimensões, o que pode dificultar a
+  separação de classes que diferem apenas em bandas específicas.
+  \item \textbf{CNN 1D}: filtros convolucionais de suporte local aprendem
+  combinações de bins vizinhos (picos, pares de picos, degraus de amplitude) e o
+  \emph{pooling} sucessivo agrega evidência em escalas crescentes. A motivação é
+  análoga à de uma análise multirresolução do espectro.
+\end{itemize}
+
+A escolha de comparar modelos simples e um modelo profundo é intencional: em
+conjuntos pequenos, o ganho de uma rede neural não é automático, e a comparação
+honesta requer o mesmo protocolo para todos.
+
+\subsection{Reprodutibilidade em computação de alto desempenho}
+
+Resultados de aprendizado de máquina dependem do ambiente: versões de
+bibliotecas, bibliotecas de álgebra linear, driver e hardware alteram números na
+última casa decimal e, em casos extremos, o resultado do treinamento. Em
+\emph{clusters}, o problema é agravado pela ausência de rede nos nós de cálculo e
+pela heterogeneidade de módulos.
+
+Spack \cite{gamblin2015spack} permite descrever a pilha científica de forma
+declarativa e reconstruí-la a partir de um \emph{lockfile}. Slurm separa a
+descrição dos recursos (partição, GPUs, memória, tempo) da execução. A combinação
+dos dois --- ambiente versionado ativado dentro de um job --- é o que torna o
+experimento auditável. O treinamento distribuído, por sua vez, usa
+\emph{Distributed Data Parallel} (DDP) \cite{li2020pytorch}, em que cada processo
+mantém uma réplica do modelo e os gradientes são sincronizados a cada passo.

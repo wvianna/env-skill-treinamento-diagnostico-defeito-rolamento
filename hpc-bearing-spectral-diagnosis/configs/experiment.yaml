@@ -1,0 +1,30 @@
+# Parâmetros únicos do experimento (dados CWRU 12 kHz, canal Drive End).
+project_name: hpc-bearing-spectral-diagnosis
+seed: 42
+
+dataset:
+  sampling_freq: 12000
+  channel: DE                 # Drive End; FE/BA não são usados
+  window: 4096                # amostras -> 0.341 s -> 2.93 Hz por bin
+  overlap: 0.5
+  window_fn: hann
+  detrend: mean               # remoção de offset justificada no pipeline
+
+normalization: global_train   # média/desvio por bin, ajustados só no treino
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+classical:
+  rf: {n_estimators: 300, max_depth: null, class_weight: balanced, n_jobs: -1}
+  svm: {kernel: rbf, C: 10.0, gamma: scale, class_weight: balanced}
+
+cnn:
+  batch_size: 64
+  epochs: 50
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 8
+  dropout: 0.3

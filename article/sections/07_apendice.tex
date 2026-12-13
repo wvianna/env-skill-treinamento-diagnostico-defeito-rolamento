@@ -1,0 +1,44 @@
+\section{Reprodutibilidade}
+\label{ap:repro}
+
+O experimento é reproduzido em quatro etapas: ambiente, dados, treinamento e
+figuras. Os comandos abaixo assumem o diretório do projeto de diagnóstico.
+
+\begin{lstlisting}[language=bash, caption={Reconstrução do ambiente e do conjunto espectral.}, label={lst:ambiente}]
+spack env activate .                    # view: python + pilha cientifica
+.venv/bin/python -m tests.test_spectral # 5 checagens da FFT
+.venv/bin/python -m src.data.download_cwru
+.venv/bin/python -m src.data.build_spectral_dataset
+.venv/bin/python -m src.data.create_splits
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Treinamento, avaliação e compilação do artigo.}, label={lst:treino}]
+sbatch jobs/train_1gpu.sbatch   # ou train_cpu / train_2gpu (DDP)
+sbatch jobs/evaluate.sbatch
+cd ../article
+../hpc-bearing-spectral-diagnosis/.venv/bin/python scripts/make_figures.py
+latexmk -pdf -interaction=nonstopmode main.tex
+\end{lstlisting}
+
+A Tabela~\ref{tab:artefatos} mapeia cada figura ao artefato de origem, de modo
+que nenhum valor foi digitado manualmente no texto ou nos gráficos.
+
+\begin{table}[htbp]
+\centering
+\caption{Origem de cada figura do artigo.}
+\label{tab:artefatos}
+\small
+\begin{tabular}{ll}
+\toprule
+Figura & Fonte \\
+\midrule
+\ref{fig:pipeline}, \ref{fig:split}, \ref{fig:cnn}, \ref{fig:hpc} & TikZ, a partir da configuração descrita \\
+\ref{fig:tempo} & \texttt{data/raw/cwru/*.mat} + \texttt{src/spectral/fft.py} \\
+\ref{fig:espectros}, \ref{fig:bandas} & \texttt{data/spectra/X\_spectra.npy} + \texttt{metadata.csv} \\
+\ref{fig:matrizes} & modelos \texttt{.joblib}, \texttt{cnn*\_test\_probs.npy}, \texttt{y\_labels.npy} \\
+\ref{fig:desempenho} & \texttt{results/metrics/evaluation.json} \\
+\ref{fig:treino} & \texttt{cnn\_train\_history*.json} \\
+\ref{fig:bench} & \texttt{results/metrics/benchmark\_gpu.csv} \\
+\bottomrule
+\end{tabular}
+\end{table}

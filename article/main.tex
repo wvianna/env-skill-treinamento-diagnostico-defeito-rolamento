@@ -1,0 +1,124 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Codificação e tipografia ----------
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.6cm,right=2.6cm]{geometry}
+
+% ---------- Matemática e tabelas ----------
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+
+% ---------- Figuras ----------
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont=bf,justification=justified}
+\graphicspath{{figures/}}
+
+% ---------- Diagramas ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+% ---------- Código e hiperlinks ----------
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!50},
+  backgroundcolor=\color{gray!5},
+  columns=fullflexible,
+  keepspaces=true,
+}
+
+\newcommand{\best}[1]{\textbf{#1}}
+
+\title{\bfseries Diagnóstico de defeitos em rolamentos por assinaturas
+espectrais de vibração e redes convolucionais em ambiente de alto desempenho}
+
+\author{William da Silva Vianna}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Este trabalho investiga se o espectro unilateral de amplitude da vibração,
+isolado como única entrada de um classificador, é suficiente para distinguir
+quatro condições de um rolamento: normal, defeito na pista interna, na pista
+externa e no elemento rolante. Quarenta arquivos públicos do \emph{Case Western
+Reserve University Bearing Data Center} (12\,kHz, canal \emph{Drive End}) foram
+segmentados em janelas de 4096 amostras com 50\,\% de sobreposição, janela de
+Hann e remoção de \emph{offset}, produzindo 2\,913 assinaturas de 2\,049 bins
+(resolução de 2,93\,Hz). A divisão treino/validação/teste foi feita por arquivo,
+nunca por janela, para impedir vazamento entre grupos experimentais. Três
+famílias de modelos foram comparadas sob o mesmo protocolo: Random Forest, SVM
+com kernel RBF e uma CNN 1D treinada do zero (18\,628 parâmetros). No conjunto
+de teste (467 janelas de sete arquivos nunca vistos), Random Forest e CNN
+alcançaram macro F1 de 0,9936 e 0,9914, respectivamente, enquanto o SVM ficou em
+0,6646 por colapsar as classes de pista interna e externa. O treinamento foi
+executado em cluster Slurm com ambiente Spack reprodutível; a comparação medida
+entre uma e duas GPUs A2 (DDP) mostrou ganho de 2,3$\times$ em vazão por época,
+mas eficiência de escalonamento de apenas 0,461, insuficiente para justificar o
+paralelismo em produção. Os resultados indicam que, neste conjunto, a assinatura
+espectral basta para separar as condições, mas não sustentam generalização para
+outros mancais ou cargas não vistas.
+\end{abstract}
+
+\vspace{0.4em}
+\noindent\textbf{Palavras-chave:} diagnóstico de falhas; rolamentos; análise
+espectral; transformada de Fourier; aprendizado profundo; CNN 1D; computação de
+alto desempenho.
+
+\vspace{0.6em}
+\noindent\textbf{Abstract.} This work investigates whether the single-sided
+amplitude spectrum of vibration, used as the sole input to a classifier, is
+sufficient to distinguish four bearing conditions: normal, inner-race, outer-race
+and rolling-element faults. Forty public files from the Case Western Reserve
+University Bearing Data Center (12\,kHz, drive-end channel) were segmented into
+4096-sample windows with 50\,\% overlap, a Hann window and mean removal, yielding
+2\,913 signatures of 2\,049 bins (2.93\,Hz resolution). Splits were made per file,
+never per window, to avoid leakage across experimental groups. Random Forest, an
+RBF SVM and a from-scratch 1D CNN (18\,628 parameters) were compared under the
+same protocol. On the held-out test set (467 windows from seven unseen files),
+Random Forest and the CNN reached macro F1 of 0.9936 and 0.9914, whereas the SVM
+reached 0.6646, collapsing inner- and outer-race classes. Training ran on a Slurm
+cluster with a reproducible Spack environment; a measured one- versus two-GPU
+(DDP) comparison showed 2.3$\times$ higher per-epoch throughput but a scaling
+efficiency of only 0.461, too low to justify parallelism in production. Results
+show that, for this dataset, the spectral signature alone is sufficient, but they
+do not support generalization to other bearings or unseen loads.
+
+\input{sections/01_introducao}
+\input{sections/02_fundamentacao}
+\input{sections/03_metodos}
+\input{sections/04_resultados}
+\input{sections/05_discussao}
+\input{sections/06_conclusao}
+
+\section*{Disponibilidade de código e dados}
+\addcontentsline{toc}{section}{Disponibilidade de código e dados}
+O código, as configurações, os modelos treinados, os artefatos de métricas e o
+script que gera todas as figuras deste artigo estão no repositório do projeto.
+Os arquivos brutos do CWRU são obtidos da fonte pública citada e não são
+redistribuídos. As figuras são geradas exclusivamente a partir dos artefatos
+versionados, sem valores digitados manualmente.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{sections/07_apendice}
+
+\end{document}

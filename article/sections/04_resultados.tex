@@ -1,0 +1,217 @@
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{O que o espectro mostra}
+
+A Figura~\ref{fig:tempo} contrasta o sinal temporal e o espectro do mesmo
+arquivo para as quatro condições. No domínio do tempo, os registros não exibem
+um padrão único e imediatamente legível: há ruído de banda larga com picos
+isolados, cuja interpretação depende de experiência. No domínio da
+frequência, a separação aparece: a condição normal concentra energia em
+baixas frequências, enquanto as três condições de defeito elevam bandas
+acima de aproximadamente 2\,kHz, com perfis distintos entre si.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_tempo_espectro.pdf}
+\caption{Sinal temporal (linha superior, primeiros 0,1\,s) e espectro unilateral
+do mesmo arquivo (linha inferior) para as quatro condições. O eixo vertical está
+em unidades arbitrárias, na unidade do sinal. Arquivos: 97 (normal), 172 (pista
+interna), 237 (pista externa) e 188 (elemento rolante).}
+\label{fig:tempo}
+\end{figure}
+
+A Figura~\ref{fig:espectros} apresenta a média e a dispersão dos espectros por
+classe. A faixa de 1,5 a 6\,kHz, mostrada em detalhe, é a que separa as classes:
+o espectro normal decai rapidamente, enquanto as classes de defeito mantêm
+patamares elevados em faixas específicas. A Tabela~\ref{tab:bandas} quantifica
+essa distribuição.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.49\textwidth}
+  \includegraphics[width=\linewidth]{fig_espectros_medios.pdf}
+  \caption{faixa completa}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\textwidth}
+  \includegraphics[width=\linewidth]{fig_espectros_zoom.pdf}
+  \caption{detalhe de 1,5 a 6\,kHz}
+\end{subfigure}
+\caption{Espectro unilateral médio por classe, com faixa de $\pm1$ desvio-padrão
+sombreada. As médias usam todas as 2\,913 janelas e servem apenas para
+visualização; o treinamento usa cada janela individualmente.}
+\label{fig:espectros}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Distribuição da energia média por faixa de frequência (\% da soma de
+amplitudes do espectro médio). Valores calculados a partir da matriz espectral
+versionada.}
+\label{tab:bandas}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Classe & 0--500 & 500--1\,000 & 1\,000--2\,000 & 2\,000--3\,000 & 3\,000--4\,500 & 4\,500--6\,000\,Hz \\
+\midrule
+Normal        & 32,94 & 22,25 & 28,75 & 9,53  & 3,88  & 2,65 \\
+Pista interna & 3,42  & 6,44  & 10,41 & 35,68 & 40,50 & 3,56 \\
+Pista externa & 2,41  & 5,54  & 6,96  & 25,86 & 53,20 & 6,03 \\
+Elem. rolante & 6,06  & 8,15  & 9,65  & 24,54 & 47,16 & 4,44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na condição normal, 84,0\,\% da energia está abaixo de 2\,kHz. Nas classes de
+defeito, 71,7\,\% a 79,1\,\% da energia está entre 2 e 4,5\,kHz, com máximo
+distinto: a pista externa concentra 53,2\,\% na faixa de 3 a 4,5\,kHz, contra
+40,5\,\% da pista interna e 47,2\,\% do elemento rolante. A
+Figura~\ref{fig:bandas} mostra o mesmo conteúdo graficamente.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_bandas.pdf}
+\caption{Energia relativa por faixa de frequência. A condição normal é dominada
+por baixas frequências; as três classes de defeito deslocam a energia para a
+faixa de 2 a 4,5\,kHz, com proporções diferentes entre si.}
+\label{fig:bandas}
+\end{figure}
+
+\subsection{Desempenho no conjunto de teste}
+
+A Tabela~\ref{tab:metricas} reporta as métricas nas 467 janelas de teste. Random
+Forest e CNN 1D ficaram acima de 0,99 em todas as métricas; o SVM ficou em
+0,7473 de acurácia e 0,6646 de macro F1, indicando que o erro se concentra em
+poucas classes.
+
+\begin{table}[htbp]
+\centering
+\caption{Métricas no conjunto de teste (467 janelas de 7 arquivos nunca vistos).
+O ponto de operação de cada modelo foi escolhido no conjunto de validação.}
+\label{tab:metricas}
+\small
+\begin{tabular}{lccc}
+\toprule
+Modelo & Acurácia & Acurácia balanceada & Macro F1 \\
+\midrule
+Random Forest (300 árvores)        & \best{0,9936} & \best{0,9935} & \best{0,9936} \\
+SVM RBF ($C=10$, $\gamma$=\texttt{scale}) & 0,7473 & 0,7478 & 0,6646 \\
+CNN 1D, 1 GPU                      & 0,9914 & 0,9914 & 0,9914 \\
+CNN 1D, 2 GPUs (DDP)               & 0,9893 & 0,9892 & 0,9892 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Figura~\ref{fig:matrizes} detalha os erros. O Random Forest errou 3 das 116
+janelas de elemento rolante, classificando-as como pista interna; todas as
+janelas normais e de pista externa foram corretas. A CNN 1D errou 4 janelas de
+elemento rolante (3 como pista externa e 1 como pista interna). O DDP errou 5
+(3 como pista externa e 2 como pista interna). Em todos os casos, a classe de
+elemento rolante é a mais difícil, coerente com a posição intermediária de sua
+assinatura média entre as classes de pista (Tabela~\ref{tab:bandas}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_matrizes.pdf}
+\caption{Matrizes de confusão no teste, em contagens absolutas. As matrizes foram
+recomputadas a partir dos modelos salvos e dos vetores de probabilidade
+versionados; as acurácias reproduzem exatamente o arquivo de avaliação.}
+\label{fig:matrizes}
+\end{figure}
+
+O caso do SVM merece destaque porque não é um erro difuso: o modelo enviou
+\emph{todas} as 117 janelas de pista interna para pista externa, obtendo
+revocação nula na classe de pista interna e precisão de 0,4957 na pista externa.
+As classes normal e de elemento rolante foram praticamente perfeitas (F1 de 1,0
+e 0,996). Um único $\gamma$ sobre 2\,049 dimensões produz uma fronteira que não
+separa duas classes cuja diferença está concentrada em bandas específicas. Os
+cortes por bin do Random Forest e os filtros locais da CNN separam-nas sem
+dificuldade, o que explica a diferença de 0,33 em macro F1.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{fig_desempenho.pdf}
+\caption{Acurácia e macro F1 no teste. A diferença entre as duas métricas é
+pequena para Random Forest e CNN e grande para o SVM, cujo erro se concentra em
+uma classe.}
+\label{fig:desempenho}
+\end{figure}
+
+\subsection{Treinamento da CNN}
+
+A Figura~\ref{fig:treino} mostra a evolução da validação. Com uma GPU, o melhor
+macro F1 (0,9935) ocorreu na época 7 e a parada antecipada na época 15; com duas
+GPUs, o melhor valor apareceu na época 10 e a parada na época 18. O patamar é
+semelhante, mas o treinamento distribuído precisou de mais épocas para atingir o
+mesmo ponto.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_treino.pdf}
+\caption{Curvas de validação da CNN 1D com uma e duas GPUs. As linhas pontilhadas
+marcam a época de melhor macro F1, usada como ponto de operação.}
+\label{fig:treino}
+\end{figure}
+
+\subsection{Uma GPU versus duas GPUs}
+
+A Tabela~\ref{tab:bench} e a Figura~\ref{fig:bench} resumem a medição. Com duas
+GPUs, a vazão agregada subiu de 1\,920,6 para 4\,513,3 amostras por segundo
+(2,35$\times$), mas o tempo por época caiu apenas de 0,97 para 0,83\,s
+(1,17$\times$). Como cada época dura menos de um segundo, a sincronização de
+gradientes consome a maior parte do ganho. O tempo total foi até maior com duas
+GPUs (15,80\,s contra 14,57\,s), porque o treinamento distribuído executou mais
+épocas antes da parada.
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark medido no mesmo nó e no mesmo conjunto. A eficiência é
+calculada sobre o tempo total: $14{,}57/(2\times15{,}80)=0{,}461$.}
+\label{tab:bench}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Configuração & s/época & amostras/s & VRAM pico & tempo total & melhor val. F1 \\
+\midrule
+1 GPU         & 0,97 & 1\,920,6 & 120,2\,MB & 14,57\,s & 0,9935 (época 7) \\
+2 GPUs (DDP)  & 0,83 & 4\,513,3 & 120,7\,MB & 15,80\,s & 0,9935 (época 10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_benchmark.pdf}
+\caption{Comparação medida entre uma e duas GPUs. O ganho de vazão não se
+converte em redução proporcional do tempo por época; a tarefa é pequena para
+justificar o paralelismo.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Validação da aplicação}
+
+A aplicação foi exercitada com quatro arquivos do conjunto de teste, um de cada
+classe (Tabela~\ref{tab:app}). Todos foram classificados corretamente, com
+confiança média entre 0,754 e 0,979. A classificação foi obtida pelo mesmo
+\emph{handler} usado pela interface, e a página foi carregada sem erros de
+console. Como o navegador de verificação roda fora do \emph{cluster}, o envio de
+arquivo pela interface não pôde ser testado de ponta a ponta; o caminho de
+processamento foi exercitado pela API do próprio aplicativo.
+
+\begin{table}[htbp]
+\centering
+\caption{Verificação da aplicação de inferência com arquivos do conjunto de
+teste. A confiança é a saída \emph{softmax}, não calibrada.}
+\label{tab:app}
+\small
+\begin{tabular}{lccc}
+\toprule
+Arquivo & Classe real & Diagnóstico & Confiança média \\
+\midrule
+237 & pista externa   & pista externa   & 0,882 \\
+100 & normal          & normal          & 0,979 \\
+172 & pista interna   & pista interna   & 0,754 \\
+188 & elemento rolante & elemento rolante & 0,771 \\
+\bottomrule
+\end{tabular}
+\end{table}

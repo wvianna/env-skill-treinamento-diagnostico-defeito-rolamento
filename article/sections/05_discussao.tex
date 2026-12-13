@@ -1,0 +1,79 @@
+\section{Discussão}
+\label{sec:discussao}
+
+\subsection{O espectro basta?}
+
+Dentro do escopo avaliado, sim: com a assinatura de amplitude como única entrada,
+Random Forest e CNN 1D separaram as quatro condições com macro F1 acima de
+0,99. Mesmo o modelo mais fraco classificou corretamente as classes normal e de
+elemento rolante e não perdeu nenhuma janela de pista externa, embora tenha
+absorvido a pista interna nessa classe. O resultado é
+consistente com a interpretação física de que os defeitos deslocam energia para
+bandas distintas (Tabela~\ref{tab:bandas}): a informação discriminante existe e é
+acessível sem estatísticas temporais.
+
+Esse ``sim'' tem escopo restrito. Todos os registros vêm do mesmo mancal, da
+mesma bancada e da mesma faixa de rotação. A separação por arquivo elimina o
+vazamento de janelas, mas as quatro cargas de um mesmo bloco de defeito
+aparecem em treino e teste. Portanto, o experimento demonstra que o modelo
+reconhece a \emph{condição} de um mancal já visto, e não que generaliza para
+carga, diâmetro ou equipamento não vistos. A acurácia alta é esperada nesse
+cenário controlado e não deve ser extrapolada.
+
+\subsection{Modelos simples versus modelo profundo}
+
+O Random Forest foi o melhor modelo, com vantagem pequena sobre a CNN. Isso não
+deprecia a rede: mostra que, com 1\,863 janelas de treino e 2\,049 dimensões
+altamente correlacionadas, o problema é bem resolvido por cortes em bins
+individuais, que um ensemble de árvores explora de forma eficiente. A CNN traz
+flexibilidade para padrões locais deslocados; uma explicação plausível para a
+ausência de ganho é o tamanho reduzido do conjunto de treino, mas isso não foi
+isolado em experimento.
+
+O SVM fornece o resultado negativo mais informativo. Um kernel RBF com um único
+$\gamma$ não conseguiu separar pista interna de pista externa, e o erro não foi
+aleatório: foi o colapso completo de uma classe na outra. Isso evidencia que a
+escolha de kernel e de escala é crítica em espectros de alta dimensão e que
+métricas agregadas podem esconder um modo de falha sistemático. Uma investigação
+natural --- busca de $\gamma$, seleção de bandas ou kernel específico por faixa
+--- não foi executada neste trabalho e fica como continuação.
+
+\subsection{Custo do paralelismo}
+
+O resultado de escalonamento é deliberadamente reportado como negativo. A tarefa
+tem 18\,628 parâmetros, 1\,863 janelas e pico de 120\,MB de VRAM; cabe com folga
+em uma A2. Com duas GPUs, a vazão agregada cresce 2,35$\times$, mas o tempo por
+época cai apenas 17\,\%, e o tempo total aumenta porque o treinamento executou
+mais épocas. A eficiência de 0,461 sobre o tempo total mostra que a
+sincronização de gradientes domina o custo. Em produção, a decisão correta seria
+usar uma GPU; o exercício com DDP tem valor didático e de verificação do
+ambiente, não de desempenho.
+
+\subsection{Limitações e ameaças à validade}
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Subconjunto de dados.} Quarenta arquivos são um recorte do CWRU;
+  os resultados não se estendem ao conjunto completo nem a outros mancais.
+  \item \textbf{Cargas compartilhadas.} Todas as cargas de um bloco aparecem em
+  treino e teste. O teste ``treinar em três cargas e testar na quarta'' não foi
+  executado.
+  \item \textbf{Sem análise de envelope.} A comparação com demodulação clássica
+  não foi feita; o artigo não afirma superioridade sobre técnicas tradicionais.
+  \item \textbf{Geometria ausente.} BPFO, BPFI, BSF e FTF não foram marcadas
+  porque a geometria do mancal não está publicada na fonte consultada.
+  \item \textbf{Calibração.} A saída \emph{softmax} não é calibrada; as
+  confianças da aplicação são relativas.
+  \item \textbf{Repetição.} O treinamento usou uma semente fixa; a variabilidade
+  entre sementes não foi medida.
+  \item \textbf{Escalonamento.} O DDP foi executado em duas GPUs do mesmo nó;
+  escalonamento multi-nó não foi avaliado.
+\end{itemize}
+
+\subsection{Implicações}
+
+Para a prática, o estudo sugere um caminho de baixo custo: extrair a assinatura
+espectral, padronizar por bin e usar um modelo simples como linha de base antes
+de investir em arquiteturas profundas. Para a pesquisa, reforça que a separação
+por grupo experimental e a documentação do ambiente são tão importantes quanto a
+métrica final: sem elas, ganhos de acurácia podem ser artefatos de vazamento ou
+de configuração não reproduzível.

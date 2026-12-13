@@ -1,0 +1,17 @@
+spack:
+  specs:
+  - python@3.11.7
+  - py-numpy@1.26.4
+  - py-scipy@1.13.1
+  - py-scikit-learn@1.5.2
+  - py-pandas@2.2.3
+  - py-matplotlib@3.8.4
+  - py-pyyaml@6.0
+  view: true
+  concretizer:
+    unify: true
+  # Todas as specs acima ja estao instaladas no store do usuario
+  # (/home/william.vianna/spack), portanto `spack install` nao compila nada e
+  # nao precisa de rede. O PyTorch vem da camada pip do .venv (ver
+  # docs/infraestrutura_hpc.md): o no de GPU nao tem internet e compilar
+  # py-torch do zero no store do usuario nao e viavel.

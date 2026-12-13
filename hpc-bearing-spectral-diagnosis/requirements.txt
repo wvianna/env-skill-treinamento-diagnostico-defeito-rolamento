@@ -1,0 +1,6 @@
+# Wheels instaladas no .venv sobre o view Spack.
+# numpy, scipy, scikit-learn, pandas, matplotlib e pyyaml vem do spack.yaml.
+torch
+torchvision
+gradio
+python-pptx

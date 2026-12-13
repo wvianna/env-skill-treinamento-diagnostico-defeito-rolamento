@@ -1,0 +1,257 @@
+\section{Materiais e métodos}
+\label{sec:metodos}
+
+\subsection{Conjunto de dados}
+
+Utilizou-se o conjunto público do \emph{Case Western Reserve University Bearing
+Data Center} \cite{cwru}, na configuração de 12\,kHz do acelerômetro \emph{Drive
+End} (canal DE). Foram selecionados 40 arquivos: quatro cargas de operação
+(0, 1, 2 e 3\,hp, correspondentes a aproximadamente 1797, 1772, 1750 e
+1730\,rpm) em cada uma das quatro condições. Para as três classes de defeito
+foram usados três diâmetros de falha (0,007, 0,014 e 0,021\,pol.), cada um em um
+bloco de quatro cargas; a condição normal tem apenas o bloco de quatro cargas.
+Cada arquivo é tratado como um grupo experimental independente. A
+Tabela~\ref{tab:dados} resume a composição.
+
+\begin{table}[htbp]
+\centering
+\caption{Composição do conjunto espectral. ``Arquivos'' conta registros
+experimentais; ``grupos'' conta arquivos distintos por classe; as janelas
+resultam da segmentação descrita na Seção~\ref{sec:segmentacao}.}
+\label{tab:dados}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Classe & Diâmetros (pol.) & Arquivos & Grupos & Janelas & Treino & Val./Teste \\
+\midrule
+Normal        & ---                  & 4  & 4  & 824 & 471 & 235 / 118 \\
+Pista interna & 0,007 / 0,014 / 0,021 & 12 & 12 & 697 & 464 & 116 / 117 \\
+Pista externa & 0,007 / 0,014 / 0,021 & 12 & 12 & 696 & 464 & 116 / 116 \\
+Elem. rolante & 0,007 / 0,014 / 0,021 & 12 & 12 & 696 & 464 & 116 / 116 \\
+\midrule
+Total         &                      & 40 & 40 & 2\,913 & 1\,863 & 583 / 467 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Não foram incluídos os canais \emph{Fan End} e \emph{Base} nem os conjuntos de
+48\,kHz: misturar taxas de amostragem exigiria reamostragem, decisão de escopo
+que introduziria um passo adicional não avaliado neste trabalho. A variável de
+rotação de cada arquivo foi comparada com a tabela da fonte; a divergência
+observada foi de 1 a 4\,rpm, compatível com o arredondamento publicado, sem
+efeito sobre o resultado.
+
+\subsection{Segmentação e espectro unilateral}
+\label{sec:segmentacao}
+
+Cada sinal foi dividido em janelas de $N = 4096$ amostras com 50\,\% de
+sobreposição (passo de 2048 amostras). A janela corresponde a 0,341\,s e produz
+resolução $\Delta f = f_s/N = 12\,000/4096 = 2{,}93$\,Hz. Antes da transformada,
+subtrai-se a média do segmento --- o bin DC carrega o \emph{offset} do sensor, não
+a condição do mancal --- e aplica-se uma janela de Hann $w[n]$, idêntica para
+todas as classes, para reduzir vazamento espectral. O espectro unilateral de
+amplitude é
+
+\begin{equation}
+X[k] = \frac{2\,\left|\sum_{n=0}^{N-1} \bigl(x[n]-\bar{x}\bigr)\,w[n]\,
+e^{-i2\pi kn/N}\right|}{\sum_{n=0}^{N-1} w[n]},
+\qquad
+f_k = \frac{k\,f_s}{N},
+\label{eq:espectro}
+\end{equation}
+
+\noindent com $k = 0,\dots,2048$. As componentes DC e de Nyquist não são
+dobradas (divisão por dois nas bordas). A grandeza é \emph{amplitude} na unidade
+do sinal, e não densidade espectral de potência: não há divisão por largura de
+banda. O resultado é uma matriz $\mathbf{X} \in \mathbb{R}^{M \times 2049}$,
+com $M$ janelas e eixo de frequência idêntico para todos os arquivos, verificado
+por comparação numérica entre vetores.
+
+A implementação usa \texttt{numpy} \cite{harris2020array} e \texttt{scipy}
+\cite{virtanen2020scipy}. A correção do espectro foi validada com sinais
+sintéticos: senoide de 1\,kHz alinhada ao bin (amplitude recuperada com erro
+inferior a 2\,\%), dois tons (50 e 120\,Hz), presença da componente de Nyquist,
+resolução $f_s/N$ e remoção de DC. Os cinco testes fazem parte do repositório.
+
+\subsection{Normalização}
+
+Cada bin foi padronizado por $z_{m,f} = (X_{m,f}-\mu_f)/\sigma_f$, com média
+$\mu_f$ e desvio $\sigma_f$ calculados \emph{apenas} nas janelas de treino e
+congelados para validação, teste e inferência. Não se usa normalização por
+máximo de cada espectro: ela removeria diferenças de amplitude absoluta entre
+janelas, que carregam informação sobre a severidade do defeito.
+
+\subsection{Divisão sem vazamento entre grupos}
+
+Janelas do mesmo arquivo compartilham carga, rotação e condição de montagem;
+tratá-las como amostras independentes infla as métricas. A divisão foi feita por
+arquivo, com dois grupos de treino, um de validação e um de teste por classe,
+totalizando 26, 7 e 7 grupos (Figura~\ref{fig:split}). Nenhum arquivo aparece em
+mais de um conjunto, e a atribuição é registrada em arquivo de manifesto. O
+conjunto de teste contém 467 janelas que o modelo nunca viu durante o treino ou a
+seleção de hiperparâmetros.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, align=center,
+              font=\footnotesize, inner sep=3pt, minimum height=0.9cm},
+  >=Stealth,
+]
+\node[box, fill=gray!8, text width=2.2cm] (arq) {40 arquivos\\= 40 grupos};
+\node[box, fill=blue!8, text width=2.4cm, right=1.1cm of arq] (tr) {26 grupos\\1\,863 janelas};
+\node[box, fill=orange!10, text width=2.2cm, above right=2mm and 1.1cm of tr] (va) {7 grupos\\583 janelas};
+\node[box, fill=red!8, text width=2.2cm, below right=2mm and 1.1cm of tr] (te) {7 grupos\\467 janelas};
+\draw[->] (arq.east) -- (tr.west);
+\draw[->] (tr.east) -- (va.west);
+\draw[->] (tr.east) -- (te.west);
+\node[right=2mm of va, font=\scriptsize] {treino};
+\node[right=2mm of te, font=\scriptsize] {teste};
+\node[below=5mm of tr, font=\scriptsize, align=center, text width=7.5cm]
+  {cada grupo = um arquivo; nenhuma janela cruza a fronteira};
+\end{tikzpicture}
+\caption{Divisão por grupo experimental. A unidade de separação é o arquivo, não
+a janela, o que impede que o modelo reconheça o registro em vez da condição.}
+\label{fig:split}
+\end{figure}
+
+\subsection{Modelos e hiperparâmetros}
+
+A Tabela~\ref{tab:hiper} lista os hiperparâmetros. Os modelos clássicos usam o
+pacote \texttt{scikit-learn}~\cite{pedregosa2011scikit}; a CNN foi
+implementada em \texttt{PyTorch}~\cite{li2020pytorch}. A rede recebe o vetor
+espectral como um canal de comprimento 2\,049, sem pesos pré-treinados, e tem
+18\,628 parâmetros treináveis (Figura~\ref{fig:cnn}). Cada filtro de 7 bins cobre
+aproximadamente 20\,Hz de contexto, ordem de grandeza de um pico estreito
+alargado pela janela de Hann.
+
+\begin{table}[htbp]
+\centering
+\caption{Hiperparâmetros fixados antes do treinamento.}
+\label{tab:hiper}
+\small
+\begin{tabular}{lll}
+\toprule
+Modelo & Parâmetro & Valor \\
+\midrule
+Random Forest & árvores / profundidade & 300 / ilimitada \\
+              & balanceamento de classes & \texttt{class\_weight=balanced} \\
+SVM           & kernel / $C$ / $\gamma$ & RBF / 10 / \texttt{scale} \\
+CNN 1D        & blocos convolucionais & $1\!\to\!16\!\to\!32\!\to\!64$, $k=7$ \\
+              & normalização / ativação & BatchNorm / ReLU \\
+              & \emph{pooling} & máximo (2) + média global \\
+              & dropout / otimizador & 0,3 / AdamW (lr $10^{-3}$, wd $10^{-4}$) \\
+              & lote / épocas / paciência & 64 / até 50 / 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=black!55, rounded corners=2pt, align=center,
+              font=\scriptsize, inner sep=2pt, minimum height=0.95cm},
+  >=Stealth,
+]
+\node[blk, fill=gray!8, text width=1.35cm] (in) {espectro\\$1\times2049$};
+\node[blk, fill=blue!8, text width=1.75cm, right=5mm of in] (c1) {Conv 1D\\$1\!\to\!16$, $k=7$\\BN+ReLU\\MaxPool 2};
+\node[blk, fill=blue!8, text width=1.75cm, right=5mm of c1] (c2) {Conv 1D\\$16\!\to\!32$, $k=7$\\BN+ReLU\\MaxPool 2};
+\node[blk, fill=blue!8, text width=1.75cm, right=5mm of c2] (c3) {Conv 1D\\$32\!\to\!64$, $k=7$\\BN+ReLU\\MaxPool 2};
+\node[blk, fill=orange!10, text width=1.55cm, right=5mm of c3] (gap) {média global\\dropout 0,3};
+\node[blk, fill=red!8, text width=1.25cm, right=5mm of gap] (fc) {Linear\\$64\!\to\!4$};
+\foreach \a/\b in {in/c1,c1/c2,c2/c3,c3/gap,gap/fc} \draw[->] (\a) -- (\b);
+\node[below=1mm of c1.south, font=\tiny] {$16\times1024$};
+\node[below=1mm of c2.south, font=\tiny] {$32\times512$};
+\node[below=1mm of c3.south, font=\tiny] {$64\times256$};
+\end{tikzpicture}
+\caption{Arquitetura da CNN 1D. A entrada é o espectro normalizado; a rede é
+treinada do zero. O \emph{pooling} global elimina a dependência do comprimento do
+vetor e reduz o número de parâmetros.}
+\label{fig:cnn}
+\end{figure}
+
+\subsection{Protocolo de avaliação}
+
+A seleção do ponto de parada usou exclusivamente o macro F1 de validação; o
+conjunto de teste foi avaliado uma única vez, após a escolha. Reportam-se
+acurácia, acurácia balanceada, macro F1 e precisão/revocação/F1 por classe. Como
+as classes têm tamanhos próximos no teste (116 a 118 janelas), a acurácia e a
+acurácia balanceada devem coincidir dentro do arredondamento; divergência entre
+acurácia e macro F1 indica desequilíbrio de erros entre classes.
+
+Para o treinamento distribuído, um processo por GPU mantém réplicas do modelo e
+sincroniza gradientes; o \emph{sampler} distribui as janelas a cada época,
+métricas de validação são reduzidas por média e a decisão de parada antecipada é
+replicada entre os processos. O tempo por época e o pico de memória de GPU foram
+medidos dentro do processo Python, porque o nó de cálculo não dispõe de
+\texttt{/usr/bin/time}.
+
+\subsection{Infraestrutura de \emph{cluster}}
+
+O experimento foi executado em um \emph{cluster} Slurm com partições de CPU e de
+GPU. O nó de GPU utilizado possui duas placas NVIDIA A2 de 16\,GB, 64 CPUs e
+aproximadamente 251\,GB de memória, com CUDA 12.1 e NCCL 2.21.5. O nó de cálculo
+não tem acesso à internet; o ambiente foi construído no nó de login e mantido em
+diretório compartilhado (Figura~\ref{fig:hpc}).
+
+A pilha científica foi declarada em Spack (Python 3.11.7, NumPy 1.26.4, SciPy
+1.13.1, scikit-learn 1.5.2, pandas 2.2.3, Matplotlib 3.8.4), e um ambiente
+virtual sobre a \emph{view} do Spack acrescentou apenas pacotes sem build viável
+no store (PyTorch 2.5.1 com CUDA 12.1, Gradio e python-pptx). O \emph{venv}
+enxerga o Spack por um arquivo \texttt{.pth}, e não por
+\texttt{-{}-system-site-packages}, para evitar que o \texttt{pip} instale uma
+segunda NumPy e quebre a integração com o pandas. Cinco jobs foram usados
+(Tabela~\ref{tab:jobs}); todos concluíram com estado \texttt{COMPLETED}.
+
+\begin{table}[htbp]
+\centering
+\caption{Jobs Slurm executados. ``Recursos'' indica GPUs/CPUs, memória e tempo
+máximo solicitado.}
+\label{tab:jobs}
+\small
+\begin{tabular}{llll}
+\toprule
+Job & Partição & Recursos & Finalidade \\
+\midrule
+\texttt{test\_gpu}   & gpu & 1 GPU, 4 CPU, 16\,GB, 10\,min & verificar GPU/CUDA \\
+\texttt{train\_cpu}  & cpu & 8 CPU, 32\,GB, 2\,h           & treinar CNN em CPU \\
+\texttt{train\_1gpu} & gpu & 1 GPU, 8 CPU, 32\,GB, 1\,h    & treinar CNN em 1 GPU \\
+\texttt{train\_2gpu} & gpu & 2 GPU, 16 CPU, 64\,GB, 1\,h   & treinar CNN com DDP \\
+\texttt{evaluate}    & cpu & 4 CPU, 16\,GB, 30\,min        & avaliar no teste \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, align=center,
+              font=\footnotesize, inner sep=3pt},
+  >=Stealth,
+]
+\node[box, fill=blue!7, text width=4.6cm, minimum height=1.9cm] (login)
+  {\textbf{Nó de login (com internet)}\\[2pt]
+   Spack: NumPy, SciPy, sklearn,\\pandas, Matplotlib\\
+   \texttt{venv}: PyTorch CUDA, Gradio\\
+   tudo em \texttt{/home} compartilhado};
+\node[box, fill=orange!10, text width=4.4cm, minimum height=1.9cm, right=1.6cm of login] (gpu)
+  {\textbf{Nó de GPU (sem internet)}\\[2pt]
+   Slurm: \texttt{train\_1gpu}, \texttt{train\_2gpu}\\
+   apenas \texttt{import} do \texttt{/home}\\
+   2$\times$ NVIDIA A2 de 16\,GB};
+\draw[->, thick] (login) -- node[above, font=\scriptsize]{\texttt{/home}} (gpu);
+\end{tikzpicture}
+\caption{Ambiente em duas camadas. As bibliotecas científicas vêm do Spack e os
+pacotes sem build viável vêm de \emph{wheels} instaladas uma única vez no nó de
+login; o nó de cálculo apenas importa o ambiente compartilhado.}
+\label{fig:hpc}
+\end{figure}
+
+\subsection{Aplicação de inferência}
+
+Para demonstrar o uso do modelo, foi construída uma aplicação Gradio que recebe
+um arquivo \texttt{.mat}, \texttt{.csv} ou \texttt{.npy}, repete exatamente o
+pipeline de treino (segmentação, remoção de DC, Hann, espectro, normalização) e
+exibe a classe prevista, as pontuações por condição e o espectro com os picos
+dominantes. A interface informa explicitamente que a saída \emph{softmax} não é
+uma probabilidade calibrada.

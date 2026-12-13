@@ -1,0 +1,24 @@
+# Ambiente e dependências
+#
+# spack.yaml + spack.lock fornecem python 3.11.7, numpy, scipy, scikit-learn,
+# pandas, matplotlib e pyyaml. O .venv (criado do python do view Spack, com
+# --system-site-packages) adiciona só as wheels sem build Spack viável:
+# torch CUDA, gradio e python-pptx.
+
+.venv/
+.venv.bak/
+.spack-env/
+data/raw/cwru/*.mat
+data/spectra/*.npy
+results/**/*.npy
+results/plots/*.png
+# as duas figuras citadas no README ficam versionadas
+!results/plots/espectros_medios_por_classe.png
+!results/plots/espectros_individuais.png
+models/cnn/*.pt
+models/classical/*.joblib
+logs/
+__pycache__/
+
+O `data/raw/cwru/dataset_manifest.csv`, `data/splits/`, `results/metrics/*.json`
+e `results/metrics/*.csv` são pequenos e úteis para auditoria — manter.

@@ -1,0 +1,163 @@
+{
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9907997364775186,
+      "val_loss": 0.547202467918396,
+      "val_acc": 0.8267581462860107,
+      "val_macro_f1": 0.7975115180015564,
+      "epoch_seconds": 2.61,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6413696441545451,
+      "val_loss": 0.5254649519920349,
+      "val_acc": 0.7975986003875732,
+      "val_macro_f1": 0.6886473298072815,
+      "epoch_seconds": 0.89,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5044289769117895,
+      "val_loss": 0.2979321777820587,
+      "val_acc": 0.9862778782844543,
+      "val_macro_f1": 0.982720673084259,
+      "epoch_seconds": 0.83,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4292152711158789,
+      "val_loss": 0.23909881711006165,
+      "val_acc": 0.9433962106704712,
+      "val_macro_f1": 0.9274106621742249,
+      "epoch_seconds": 0.92,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.38373258341977623,
+      "val_loss": 0.24959610402584076,
+      "val_acc": 0.9656946659088135,
+      "val_macro_f1": 0.9571573138237,
+      "epoch_seconds": 0.85,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3312392530105988,
+      "val_loss": 0.18157604336738586,
+      "val_acc": 0.9811320900917053,
+      "val_macro_f1": 0.9762396812438965,
+      "epoch_seconds": 0.86,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.30774547595588736,
+      "val_loss": 0.14025208353996277,
+      "val_acc": 0.994854211807251,
+      "val_macro_f1": 0.9935333728790283,
+      "epoch_seconds": 0.89,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.27433460296576084,
+      "val_loss": 0.1756252497434616,
+      "val_acc": 0.9777015447616577,
+      "val_macro_f1": 0.9722590446472168,
+      "epoch_seconds": 0.84,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.26156492204161913,
+      "val_loss": 0.14118129014968872,
+      "val_acc": 0.9862778782844543,
+      "val_macro_f1": 0.9828947186470032,
+      "epoch_seconds": 0.81,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2254941455192036,
+      "val_loss": 0.20793554186820984,
+      "val_acc": 0.9210977554321289,
+      "val_macro_f1": 0.8997565507888794,
+      "epoch_seconds": 0.87,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.20272952854089435,
+      "val_loss": 0.12003356963396072,
+      "val_acc": 0.9794167876243591,
+      "val_macro_f1": 0.9742193818092346,
+      "epoch_seconds": 0.85,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.19598448922796655,
+      "val_loss": 0.09524644166231155,
+      "val_acc": 0.9828473329544067,
+      "val_macro_f1": 0.97840815782547,
+      "epoch_seconds": 0.83,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.19285606496511962,
+      "val_loss": 0.20622529089450836,
+      "val_acc": 0.9073756337165833,
+      "val_macro_f1": 0.8790801167488098,
+      "epoch_seconds": 0.82,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.1572730917637539,
+      "val_loss": 0.16488485038280487,
+      "val_acc": 0.9742709994316101,
+      "val_macro_f1": 0.9678035974502563,
+      "epoch_seconds": 0.86,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.14799382943526046,
+      "val_loss": 0.10009685903787613,
+      "val_acc": 0.9862778782844543,
+      "val_macro_f1": 0.9827863574028015,
+      "epoch_seconds": 0.82,
+      "gpu_max_mem_mb": 120.2,
+      "world_size": 1
+    }
+  ],
+  "best_epoch": 7,
+  "best_val_macro_f1": 0.9935333728790283,
+  "total_seconds": 14.57,
+  "device": "cuda:0",
+  "world_size": 1,
+  "n_params": 18628,
+  "n_train": 1863,
+  "n_val": 583,
+  "batch_size": 64
+}
